@@ -42,7 +42,7 @@ public final class Devices {
         Route(Network n,LinkProperties p){
             network=n; locals=p.getLinkAddresses();
             List<InetAddress> defaults=new ArrayList<>();
-            for(RouteInfo r:p.getRoutes())if(r.isDefaultRoute()&&r.hasGateway())defaults.add(r.getGateway());
+            for(RouteInfo r:p.getRoutes())if(r.isDefaultRoute() && Lan.candidate(r.getGateway()))defaults.add(r.getGateway());
             gateway=Lan.gateway(defaults);
         }
         public boolean matches(InetAddress ip){

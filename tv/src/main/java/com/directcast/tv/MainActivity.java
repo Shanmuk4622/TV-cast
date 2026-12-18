@@ -22,7 +22,7 @@ public class MainActivity extends Screen implements SurfaceHolder.Callback {
     private final Runnable render=new Runnable(){
         public void run(){
             Receiver r=link;
-            if(r!=null&&r.stopped){status.setText(r.state);link=null;r=null;}
+            if(r!=null&&r.stopped){status.setText(r.state);link=null;r=null;connect.setVisibility(View.VISIBLE);connect.requestFocus();}
             prompt(r);
             connect.setVisibility(r==null?View.VISIBLE:View.GONE);
             disconnect.setVisibility(r==null?View.GONE:View.VISIBLE);
@@ -109,7 +109,7 @@ public class MainActivity extends Screen implements SurfaceHolder.Callback {
         connect.setVisibility(View.VISIBLE);connect.requestFocus();
     }
     public boolean onKeyDown(int code,KeyEvent event){
-        if(playing&&!overlay.isShown()&&(code==KeyEvent.KEYCODE_DPAD_CENTER||code==KeyEvent.KEYCODE_ENTER||code==KeyEvent.KEYCODE_MENU)){
+        if(playing&&link!=null&&!overlay.isShown()&&(code==KeyEvent.KEYCODE_DPAD_CENTER||code==KeyEvent.KEYCODE_ENTER||code==KeyEvent.KEYCODE_MENU)){
             toggle();return true;
         }
         return super.onKeyDown(code,event);

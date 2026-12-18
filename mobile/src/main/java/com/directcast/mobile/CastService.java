@@ -96,7 +96,7 @@ public class CastService extends Service {
                         return host.confirm(code,name);
                     });
                     if(host.stopped)return;
-                    host.channel=w;host.connected=true;host.state="Sharing • encrypted";
+                    host.channel=w;host.connected=true;host.lastError="";host.state="Sharing • encrypted";
                     stream(w,socket,video);
                 }catch(Exception e){
                     if(!host.stopped){
@@ -124,7 +124,7 @@ public class CastService extends Service {
             try{
                 while(!host.stopped&&!socket.isClosed()){
                     Packet p=wire.read();
-                    if(p.type==BYE){stopSelf();return;}
+                    if(p.type==BYE){host.state="TV disconnected";stopSelf();return;}
                     if(p.type==SYNC)host.sync=true;
                     else if(p.type==QUALITY)host.preset=p.data[0];
                     else if(p.type==ERROR)throw new IOException(p.text());
@@ -145,7 +145,7 @@ public class CastService extends Service {
                 int choice=host.preset;
                 try{
                     if(previous!=choice||w!=oldW||h!=oldH||r!=oldR){
-                        if(previous!=choice)fallen=choice;
+                        if(previous!=choice || (oldW!=0 && (oldW!=w||oldH!=h)))fallen=choice;
                         previous=choice;oldW=w;oldH=h;oldR=r;
                         queue.reset();
                         fallen=video.start(w,h,r,metrics.densityDpi,fallen);

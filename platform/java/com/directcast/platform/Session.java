@@ -19,7 +19,8 @@ public class Session {
     public volatile Socket socket;
     public volatile Request request;
     public volatile Wire channel;
-    public final ExecutorService commands=Executors.newSingleThreadExecutor();
+    public final ExecutorService commands=new ThreadPoolExecutor(1,1,0L,TimeUnit.MILLISECONDS,
+            new ArrayBlockingQueue<>(4),new ThreadPoolExecutor.DiscardPolicy());
     public static final class Request {
         public final String code, model;
         final CountDownLatch done=new CountDownLatch(1);
@@ -38,7 +39,8 @@ public class Session {
         Socket s=socket;
         if(s!=null) try {s.close();} catch(IOException ignored){}
     }
-    public void finish() {
+    public synchronized void finish() {
+        if(stopped)return;
         stopped=true;
         Request r=request;
         if(r!=null)r.answer(false);

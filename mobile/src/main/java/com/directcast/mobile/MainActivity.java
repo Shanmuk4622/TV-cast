@@ -40,6 +40,10 @@ public class MainActivity extends Screen {
         super.onCreate(b);
         getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);
         ScrollView scroll=new ScrollView(this);scroll.setBackgroundColor(BG);
+        if(Build.VERSION.SDK_INT>=35)scroll.setOnApplyWindowInsetsListener((view,insets)->{
+            android.graphics.Insets pad=insets.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout());
+            view.setPadding(pad.left,pad.top,pad.right,pad.bottom);return insets;
+        });
         LinearLayout root=box(false,20);scroll.addView(root);setContentView(scroll);
         label(root,"DIRECTCAST   /   MOBILE",14,MINT);
         label(root,"Mirror your screen",29,LIGHT);
@@ -55,7 +59,7 @@ public class MainActivity extends Screen {
         LinearLayout row=add(root,box(true,0));label(row,"TCP port",16,DIM);
         port=number(row,"Port","48484",false);
         quality=button(root,"",false,()->new AlertDialog.Builder(this).setTitle("Video quality")
-            .setItems(Profiles.LABELS,(d,i)->{preset=i;if(CastService.active!=null)CastService.active.preset=i;}).show());
+            .setItems(Profiles.LABELS,(d,i)->{preset=i;CastService.Host s=CastService.active;if(s!=null)s.preset=i;}).show());
         sound=button(root,"",false,()->new AlertDialog.Builder(this).setTitle("Share audio")
             .setItems(sounds,(d,i)->{
                 if(i==1 && Build.VERSION.SDK_INT<29)toast("Playback requires Android 10 or later.");
@@ -69,7 +73,8 @@ public class MainActivity extends Screen {
         });
         label(root,"Open DirectCast TV and connect. Confirm matching codes on both screens. If the gateway is blank, enter this address and port on the TV. Use Low if playback stalls.",14,DIM);
         if(b!=null){ip=b.getString("ip","");audio=b.getInt("audio");preset=b.getInt("preset");port.setText(b.getString("port"));}
-        if(CastService.active!=null)port.setText(String.valueOf(CastService.active.port));
+        CastService.Host existing=CastService.active;
+        if(existing!=null)port.setText(String.valueOf(existing.port));
     }
     protected void onSaveInstanceState(Bundle b){
         super.onSaveInstanceState(b);b.putString("ip",ip);b.putInt("audio",audio);

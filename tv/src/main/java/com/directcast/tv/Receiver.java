@@ -48,7 +48,7 @@ final class Receiver extends Session {
                         s.connect(new InetSocketAddress(target,port),3500);
                         Wire w=pairing.authorize(s,false,Build.MODEL,this::confirm);
                         if(stopped)return;
-                        channel=w;connected=true;failures=0;state="Waiting for video…";
+                        channel=w;connected=true;state="Waiting for video…";
                         receive(w,s,selected.network);
                         state="Sharing ended";return;
                     }
@@ -56,6 +56,7 @@ final class Receiver extends Session {
                     if(stopped)return;
                     lastError=issue(e);
                     if(connected)interruptions++;
+                    if(playing)failures=0;
                     if(++failures>10||lastError.contains("declined")||lastError.contains("Peer changed"))throw e;
                     state=lastError+" • retry "+failures;
                 }finally{playing=false;connected=false;channel=null;socket=null;}
