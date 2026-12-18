@@ -23,3 +23,9 @@
 ## Still required
 
 Use [the device checklist](docs/DEVICE_TEST.md) on the actual phone and Mi TV. The desktop test uses JDK keys and FFmpeg. It does not exercise Android Keystore, MediaProjection, MediaCodec, AudioRecord, AudioTrack, Wi-Fi Network selection or physical remote controls. Session approval, decoder restarts, long sessions, Android rotation, audio privacy and stopping on system revocation remain physical tests. No end-to-end compatibility claim.
+
+## Transfer follow-up
+
+Both apksigner verifications passed again. The binary manifests contain neither android:testOnly nor android:debuggable. ADB still failed to create the user profile .android directory. Signing was left unchanged.
+
+The Java importer restored the complete source history into a separate empty repository with spaces in its path, verified both APKs and pushed to a temporary Git HTTP server on loopback. Remote main matched the source. A second run was up to date and the importer rejected an untracked local file without overwriting it. The local HTTP server replaced test transports that failed to spawn a Git shell or timed out during pack transfer. The actual D-drive write and external GitHub push remain pending. The personal launcher has not been executed here.

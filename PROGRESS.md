@@ -17,3 +17,7 @@ The SDK, Gradle and adb were absent from standard locations. DNS failed for GitH
 ## Resume here
 
 Install both existing packages and complete docs/DEVICE_TEST.md with the phone hosting the hotspot and mobile data disabled. Verify real receiver pairing, orientation, audio, interruption, stop and 30-minute temperature behavior. Once GitHub is reachable reconcile main with origin and push the local commits. Complete the optional Gradle and wrapper verification per SETUP.md.
+
+## Project transfer follow-up
+
+The requested D-drive checkout is separate from the editor workspace and has the matching origin. Its FETCH_HEAD was not writable. The GitHub push failed at name resolution. Prepared a local handoff, including a personal launcher kept outside Git, scripts/Transfer.java, the complete bundle and the signed APKs. See docs/HANDOFF.md. ADB still failed before device enumeration. The installed packages do not require ADB for manual testing.
