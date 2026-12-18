@@ -23,11 +23,13 @@ class Verify {
             String signature=run("java","-jar",tools.resolve("lib/apksigner.jar").toString(),"verify","--verbose","--print-certs",apk.toString());
             String meta=run(tools.resolve("aapt"+win).toString(),"dump","badging",apk.toString());
             String xml=run(tools.resolve("aapt"+win).toString(),"dump","xmltree",apk.toString(),"AndroidManifest.xml");
+            require(signature,"Verified using v2 scheme (APK Signature Scheme v2): true");
             require(meta,"package: name='com.directcast."+mod+"'");
             require(meta,"sdkVersion:'26'");require(meta,"targetSdkVersion:'35'");
             for(String perm:mod.equals("mobile")?List.of("INTERNET","ACCESS_NETWORK_STATE","FOREGROUND_SERVICE","FOREGROUND_SERVICE_MEDIA_PROJECTION","FOREGROUND_SERVICE_MICROPHONE","RECORD_AUDIO","POST_NOTIFICATIONS"):List.of("INTERNET","ACCESS_NETWORK_STATE"))
                 require(meta,"'android.permission."+perm+"'");
             if(mod.equals("tv")){
+                require(meta,"leanback-launchable-activity: name='com.directcast.tv.MainActivity'");
                 require(xml,"android.intent.category.LEANBACK_LAUNCHER");
                 require(xml,"android.software.leanback");require(xml,"android:banner");
             }
@@ -40,6 +42,6 @@ class Verify {
         }
         Files.createDirectories(Path.of("releases"));
         for(var c:copies.entrySet())Files.copy(c.getKey(),c.getValue(),StandardCopyOption.REPLACE_EXISTING);
-        Files.writeString(Path.of("releases/BUILD.md"),report);
+        Files.writeString(Path.of("releases/BUILD.md"),report.toString().replace("\r\n","\n").stripTrailing()+"\n");
     }
 }
